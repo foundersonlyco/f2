@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Founders Only – Exclusive Waitlist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #13a4e2, #146f8d, #151f50);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 35px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        /* Logo Styling */
+        .logo {
+            width: 100px; /* Adjust this based on your logo's shape */
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(0, 255, 213, 0.3)); /* Adds a subtle glow */
+        }
+
+        h1 { font-family: 'Montserrat', sans-serif; font-size: 28px; margin-bottom: 8px; color: #f3f5f8; }
+        .tagline { font-size: 13px; opacity: 0.8; margin-bottom: 25px; line-height: 1.4; }
+        
+        form input, form select {
+            width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1); font-size: 14px;
+            background: rgba(255, 255, 255, 0.9); color: #333; outline: none;
+        }
+
+        .file-box {
+            text-align: left; background: rgba(255, 255, 255, 0.05);
+            padding: 15px; border-radius: 8px; border: 1px dashed rgba(0, 255, 213, 0.3);
+            margin-bottom: 15px;
+        }
+        .file-box label { font-size: 12px; font-weight: 600; color: #f2f2fa; display: block; margin-bottom: 5px; }
+        .file-box p { font-size: 10px; opacity: 0.7; line-height: 1.3; margin-bottom: 10px; }
+        
+        #fileInput { background: transparent; color: white; border: none; padding: 0; margin-bottom: 0; cursor: pointer; }
+
+        form button {
+            width: 100%; padding: 14px; background: #da254c; border: none;
+            border-radius: 8px; font-size: 15px; font-family: 'Montserrat', sans-serif;
+            font-weight: 700; color: #0f2027; cursor: pointer; transition: 0.3s;
+        }
+        form button:hover { background: #0051ff; transform: translateY(-2px); }
+        form button:disabled { background: #555; cursor: not-allowed; transform: none; }
+
+        #message { margin-top: 15px; font-size: 13px; font-weight: 600; min-height: 18px; }
+        .error { color: #ff4d4d !important; }
+        .success { color: #065bfa !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+    <img src="Founders Only.png" alt="Founders Only Logo" class="logo">
+
+<div class="container">
+    <h1>Founders Only</h1>
+    <p class="tagline">An elite network for builders. Submit your credentials to join the next cohort.</p>
+
+    <form id="waitlistForm">
+        <input type="text" name="name" placeholder="Full Name" required>
+        <input type="email" name="email" placeholder="Email Address" required>
+        <input type="text" name="startup" placeholder="Startup Name (Certified only)">
+        
+        <select name="role" required>
+            <option value="" disabled selected>Select Primary Role</option>
+            <option value="Founder">Founder</option>
+            <option value="Co-Founder">Co-Founder</option>
+            <option value="Builder">Builder / Tech Lead</option>
+        </select>
+
+        <div class="file-box">
+            <label>Business or Skill Certification</label>
+            <p>Upload DPIIT Recognition, GST/Udyam, or certs from IIM, Startup India, or Coursera (AI/Analytics).</p>
+            <input type="file" id="fileInput" name="document" accept=".pdf,.jpg,.jpeg,.png" required>
+        </div>
+        
+        <button type="submit" id="submitBtn">Submit Application 🚀</button>
+    </form>
+    
+    <p id="message"></p>
+</div>
+
+<script>
+    const form = document.getElementById("waitlistForm");
+    const message = document.getElementById("message");
+    const submitBtn = document.getElementById("submitBtn");
+
+    // REPLACE WITH YOUR APPS SCRIPT URL
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw8YXujiOY9x3LiABkfx_Cd4Wgb-uxGefOPLzpW-KfpjAVyEBiMkBMGTixIWj7RQyydMw/exec';
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const fileInput = document.getElementById("fileInput");
+        const file = fileInput.files[0];
+        const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+
+        if (file.size > MAX_SIZE) {
+            message.className = "error";
+            message.textContent = "Error: File size exceeds 5MB limit.";
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Verifying & Uploading...";
+        message.className = "";
+        message.textContent = "Processing application...";
+
+        const getBase64 = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = error => reject(error);
+        });
+
+        try {
+            const fileBase64 = await getBase64(file);
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            data.fileData = fileBase64;
+            data.fileName = file.name;
+            data.fileMime = file.type;
+
+            const response = await fetch(scriptURL, {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+
+            if (response.ok) {
+                message.className = "success";
+                message.textContent = "Application successful! Check your email. 🚀";
+                form.reset();
+            } else {
+                throw new Error();
+            }
+        } catch (err) {
+            message.className = "error";
+            message.textContent = "Submission failed. Please try again.";
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Application 🚀";
+        }
+    });
+</script>
+
+</body>
+</html>
